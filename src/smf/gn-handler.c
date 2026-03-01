@@ -105,6 +105,10 @@ uint8_t smf_gn_handle_create_pdp_context_request(
         ogs_error("No QoS Profile");
         cause_value = OGS_GTP1_CAUSE_MANDATORY_IE_MISSING;
     }
+    if (req->end_user_address.presence == 0) {
+        ogs_error("No End User Address");
+        cause_value = OGS_GTP1_CAUSE_MANDATORY_IE_MISSING;
+    }
     if (req->user_location_information.presence == 0) {
         ogs_error("No User Location Info");
         cause_value = OGS_GTP1_CAUSE_MANDATORY_IE_MISSING;
@@ -243,7 +247,10 @@ uint8_t smf_gn_handle_create_pdp_context_request(
 
     /* UE IP Address */
     eua = req->end_user_address.data;
-    ogs_assert(eua);
+    if (!eua) {
+        ogs_error("No End User Address data");
+        return OGS_GTP1_CAUSE_MANDATORY_IE_MISSING;
+    }
     rv = ogs_gtp1_eua_to_ip(eua, req->end_user_address.len, &sess->session.ue_ip,
             &sess->ue_session_type);
     if(rv != OGS_OK)
